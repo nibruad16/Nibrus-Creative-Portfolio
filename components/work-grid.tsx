@@ -1,10 +1,9 @@
 "use client"
 
 import type React from "react"
-import { useEffect, useState } from "react"
 import Link from "next/link"
-import { projects as staticProjects, type Project } from "@/lib/data"
-import { getAllProjectsClient, sortAdsFirst } from "@/lib/projects"
+import type { Project } from "@/lib/data"
+import { sortAdsFirst } from "@/lib/projects"
 import { ProjectMedia } from "@/components/project-media"
 import { Label } from "@/components/editorial"
 
@@ -18,14 +17,8 @@ const tileLayout = [
   { col: "md:col-start-8 md:col-span-4 md:mt-32", media: "aspect-square" },
 ]
 
-export function WorkGrid({ reelSrc, limit = 7 }: { reelSrc?: string; limit?: number }) {
-  const [projects, setProjects] = useState<Project[]>(sortAdsFirst(staticProjects))
-
-  useEffect(() => {
-    getAllProjectsClient()
-      .then((fetched) => setProjects(sortAdsFirst(fetched)))
-      .catch(() => {})
-  }, [])
+export function WorkGrid({ projects: all, reelSrc, limit = 7 }: { projects: Project[]; reelSrc?: string; limit?: number }) {
+  const projects = sortAdsFirst(all)
 
   const tiles = projects.slice(0, reelSrc ? limit - 1 : limit)
   const offset = reelSrc ? 1 : 0

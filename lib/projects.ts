@@ -5,59 +5,40 @@ import { extractYouTubeId } from "./youtube"
 // Re-export Project type for consumers
 export type Project = DataProject
 
-// Fetch projects from API (admin-added projects)
-async function fetchApiProjects(): Promise<Project[]> {
-  try {
-    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 
-                   (typeof window !== "undefined" ? window.location.origin : "http://localhost:3000")
-    const response = await fetch(`${baseUrl}/api/projects`, {
-      cache: "no-store", // Always fetch fresh data
-    })
-    if (!response.ok) return []
-    return await response.json()
-  } catch (error) {
-    console.error("Error fetching API projects:", error)
-    return []
-  }
+// Database rows use snake_case (youtube_url); the site uses the Project shape from lib/data
+export function normalizeProject(row: any): Project {
+  return {
+    type: row.type,
+    slug: row.slug,
+    title: row.title,
+    description: row.description ?? undefined,
+    category: row.category ?? undefined,
+    youtubeUrl: row.youtubeUrl ?? row.youtube_url ?? undefined,
+    youtubeId: row.youtubeId ?? row.youtube_id ?? undefined,
+    cover: row.cover ?? undefined,
+    videos: row.videos ?? undefined,
+    images: row.images ?? [],
+  } as Project
 }
 
-// Get all projects (static + API)
-export async function getAllProjects(): Promise<Project[]> {
-  const apiProjects = await fetchApiProjects()
-  // Merge: API projects first (newer), then static projects
-  // Remove duplicates by slug (API projects take precedence)
-  const projectMap = new Map<string, Project>()
-  
-  // Add static projects first
-  staticProjects.forEach((p) => projectMap.set(p.slug, p))
-  
-  // Override with API projects (newer ones)
-  apiProjects.forEach((p) => projectMap.set(p.slug, p))
-  
-  return Array.from(projectMap.values())
+// The admin's projects replace the built-in list once the database holds any; the built-in list
+// in lib/data.ts is only a fallback for when the database is empty or unreachable
+export function chooseProjects(fromDatabase: Project[] | null): Project[] {
+  return fromDatabase && fromDatabase.length > 0 ? fromDatabase : staticProjects
 }
 
-// Client-side version (for use in client components)
+// Client-side: published projects from the API, or the built-in list as a fallback
 export async function getAllProjectsClient(): Promise<Project[]> {
   try {
-    const response = await fetch("/api/projects", {
-      cache: "no-store",
-    })
+    const response = await fetch("/api/projects", { cache: "no-store" })
     if (!response.ok) return staticProjects
-    const apiProjects: Project[] = await response.json()
-    
-    // Merge projects
-    const projectMap = new Map<string, Project>()
-    staticProjects.forEach((p) => projectMap.set(p.slug, p))
-    apiProjects.forEach((p) => projectMap.set(p.slug, p))
-    
-    return Array.from(projectMap.values())
+    const rows: any[] = await response.json()
+    return chooseProjects(rows.map(normalizeProject))
   } catch (error) {
     console.error("Error fetching projects:", error)
     return staticProjects
   }
 }
-
 
 // Categories that actually have projects, in the preferred order, then any others
 export function projectCategories(projects: Project[]): string[] {
@@ -84,7 +65,7 @@ export function sortAdsFirst(projects: Project[]): Project[] {
 // (square for Shorts, HD 16:9 otherwise), with the always-present hqdefault as fallback
 export function projectThumb(project: Project): { src?: string; fallback?: string } {
   if (project.cover) return { src: project.cover }
-  if (project.type === "image") return {}
+  if (project.type === "image") return { src: project.images?.[0]?.src }
   const url = project.youtubeId || project.youtubeUrl || ""
   const id = extractYouTubeId(url)
   if (!id) return {}

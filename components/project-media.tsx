@@ -22,6 +22,10 @@ export function ProjectMedia({ project, className = "" }: { project: Project; cl
   const thumb = projectThumb(project)
   const url = project.type === "video" ? project.youtubeId || project.youtubeUrl || "" : ""
   const videoId = extractYouTubeId(url)
+  // Projects added in the admin may have an uploaded video file instead of a YouTube link
+  const fileSrc = !videoId && project.type === "video"
+    ? project.videos?.find((v) => v.src && !extractYouTubeId(v.src))?.src
+    : undefined
   const vertical = url.includes("/shorts/")
   const videoAspect = vertical ? 9 / 16 : 16 / 9
 
@@ -78,6 +82,18 @@ export function ProjectMedia({ project, className = "" }: { project: Project; cl
           onLoad={() => setTimeout(() => setReady(true), 1800)}
           style={{ width: frame.width, height: frame.height }}
           className={`pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 border-0 transition-opacity duration-700 ${ready ? "opacity-100" : "opacity-0"}`}
+        />
+      ) : null}
+      {fileSrc ? (
+        <video
+          src={fileSrc}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          aria-hidden="true"
+          className="absolute inset-0 h-full w-full object-cover"
         />
       ) : null}
     </>

@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { getProjectBySlug, projects, type ImageProject, type Project } from "@/lib/data"
+import type { ImageProject, Project, VideoProject } from "@/lib/data"
+import { getSiteProjectBySlug } from "@/lib/project-source"
 import { sortAdsFirst } from "@/lib/projects"
 import { extractYouTubeId } from "@/lib/youtube"
 import { Container, Display, Label } from "@/components/editorial"
@@ -9,11 +10,11 @@ type Params = { slug: string }
 
 export default async function ProjectDetail({ params }: { params: Promise<Params> }) {
   const { slug } = await params // Next.js 15 requires awaiting params
-  const project = getProjectBySlug(slug)
+  const { project, all } = await getSiteProjectBySlug(slug)
   if (!project) return notFound()
 
   // Previous / next follow the same ads-first order as the grids
-  const ordered = sortAdsFirst(projects)
+  const ordered = sortAdsFirst(all)
   const index = ordered.findIndex((p) => p.slug === project.slug)
   const prev = ordered[(index - 1 + ordered.length) % ordered.length]
   const next = ordered[(index + 1) % ordered.length]
@@ -29,7 +30,7 @@ export default async function ProjectDetail({ params }: { params: Promise<Params
 
       <Container>
         {project.type === "video" ? (
-          <VideoView url={project.youtubeId || project.youtubeUrl || ""} />
+          <VideoView project={project as VideoProject} />
         ) : (
           <div className="glass p-1.5">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -78,21 +79,34 @@ export default async function ProjectDetail({ params }: { params: Promise<Params
   )
 }
 
-function VideoView({ url }: { url: string }) {
+// YouTube embed when the project has a YouTube link, otherwise its uploaded video files
+function VideoView({ project }: { project: VideoProject }) {
+  const url = project.youtubeId || project.youtubeUrl || ""
   const youtubeId = extractYouTubeId(url)
-  if (!youtubeId) return <div className="text-white/70">Invalid YouTube link.</div>
+  const files = (project.videos || []).filter((v) => v.src && !extractYouTubeId(v.src))
+  if (!youtubeId && files.length === 0) return <div className="text-white/70">No video added yet.</div>
   const vertical = url.includes("/shorts/")
   return (
-    <div className={vertical ? "mx-auto w-full max-w-sm" : "w-full"}>
-      <div className={`glass relative overflow-hidden ${vertical ? "aspect-[9/16] rounded-[1.6rem] border-[5px] border-black ring-1 ring-white/25" : "aspect-video"}`}>
-        <iframe
-          className="absolute inset-0 h-full w-full"
-          src={`https://www.youtube.com/embed/${youtubeId}?rel=0&modestbranding=1`}
-          title="YouTube video player"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-          allowFullScreen
-        />
-      </div>
+    <div className="space-y-8">
+      {youtubeId ? (
+        <div className={vertical ? "mx-auto w-full max-w-sm" : "w-full"}>
+          <div className={`glass relative overflow-hidden ${vertical ? "aspect-[9/16] rounded-[1.6rem] border-[5px] border-black ring-1 ring-white/25" : "aspect-video"}`}>
+            <iframe
+              className="absolute inset-0 h-full w-full"
+              src={`https://www.youtube.com/embed/${youtubeId}?rel=0&modestbranding=1`}
+              title="YouTube video player"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowFullScreen
+            />
+          </div>
+        </div>
+      ) : null}
+      {files.map((v, i) => (
+        <figure key={i} className="glass p-1.5">
+          <video src={v.src} controls playsInline className="w-full rounded-[0.9rem]" />
+          {v.title ? <figcaption className="px-2 py-3"><Label className="text-white/80">{v.title}</Label></figcaption> : null}
+        </figure>
+      ))}
     </div>
   )
 }

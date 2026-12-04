@@ -48,6 +48,8 @@ export default function AdminDashboard() {
     const [projects, setProjects] = useState<Project[]>([])
     const [deleteId, setDeleteId] = useState<string | null>(null)
     const [deleting, setDeleting] = useState(false)
+    const [importing, setImporting] = useState(false)
+    const [notice, setNotice] = useState('')
 
     useEffect(() => {
         checkAuth()
@@ -65,7 +67,7 @@ export default function AdminDashboard() {
         try {
             const response = await adminFetch('/api/projects?includeUnpublished=true')
             const data = await response.json()
-            setProjects(data)
+            setProjects(Array.isArray(data) ? data : [])
         } catch (error) {
             console.error('Error loading projects:', error)
         } finally {
@@ -95,6 +97,25 @@ export default function AdminDashboard() {
             console.error('Error deleting project:', error)
         } finally {
             setDeleting(false)
+        }
+    }
+
+    // Copy the projects built into the site code into the database, so they can be edited and removed here
+    const importBuiltIn = async () => {
+        setImporting(true)
+        setNotice('')
+        try {
+            const response = await adminFetch('/api/projects/import', { method: 'POST' })
+            const data = await response.json()
+            if (!response.ok) throw new Error(data.error || 'Import failed')
+            setNotice(data.imported > 0
+                ? `Imported ${data.imported} of ${data.total} site projects. You can now edit or remove them here.`
+                : 'All site projects are already in the dashboard.')
+            await loadProjects()
+        } catch (error) {
+            setNotice(error instanceof Error ? error.message : 'Import failed')
+        } finally {
+            setImporting(false)
         }
     }
 
@@ -186,6 +207,23 @@ export default function AdminDashboard() {
                             </CardHeader>
                         </Card>
                     </div>
+
+                    {/* Import the projects that are built into the site code */}
+                    <Card className="mb-8 border-white/10 bg-black/50 backdrop-blur-xl">
+                        <CardHeader className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+                            <div>
+                                <CardTitle className="text-white">Projects already on your site</CardTitle>
+                                <CardDescription className="text-white/60">
+                                    Copy the projects built into the site into this dashboard so you can edit or remove them. Once the dashboard has projects, the site shows only these.
+                                </CardDescription>
+                            </div>
+                            <Button onClick={importBuiltIn} disabled={importing} className="shrink-0 bg-gradient-to-r from-purple-500 to-pink-500 text-white">
+                                {importing ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
+                                Import site projects
+                            </Button>
+                        </CardHeader>
+                        {notice ? <CardContent className="pt-0 text-sm text-white/80">{notice}</CardContent> : null}
+                    </Card>
 
                     {/* Projects List */}
                     <Card className="border-white/10 bg-black/50 backdrop-blur-xl">

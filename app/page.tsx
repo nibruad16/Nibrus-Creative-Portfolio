@@ -7,6 +7,7 @@ import { Container, Display, Label, ListRow } from "@/components/editorial"
 import { WorkGrid } from "@/components/work-grid"
 import { Planet } from "@/components/planet"
 import { CountUp } from "@/components/count-up"
+import { getSiteProjects } from "@/lib/project-source"
 import {
   UPWORK_URL,
   niches,
@@ -72,7 +73,10 @@ export async function generateMetadata(): Promise<Metadata> {
 const REEL_SRC = "https://res.cloudinary.com/dbdwavjez/video/upload/q_auto,f_auto,w_960/v1755177584/FIna_480_hero_bbn0ck.mp4"
 
 export default async function Page() {
-  const settings = await getSettings()
+  const [settings, projects] = await Promise.all([getSettings(), getSiteProjects()])
+  const heroTitle: string = settings?.hero_title || "Nibru Kefyalew. AI UGC ad creative for e-commerce brands."
+  // Show the name in gradient when the title starts with it ("Nibru Kefyalew. ...")
+  const nameMatch = heroTitle.match(/^([^.]{2,40}\.)\s+(.*)$/)
   const email = settings?.contact_email || 'nibruad16@gmail.com'
 
   return (
@@ -83,11 +87,11 @@ export default async function Page() {
         <header id="home" className="hero-enter relative">
           <Label>{siteCopy.heroBadge}</Label>
           <Display as="h1" className="mt-6 max-w-4xl">
-            {settings?.hero_title ? settings.hero_title : (
+            {nameMatch ? (
               <>
-                <span className="text-nova">Nibru Kefyalew.</span> AI UGC ad creative for e-commerce brands.
+                <span className="text-nova">{nameMatch[1]}</span> {nameMatch[2]}
               </>
-            )}
+            ) : heroTitle}
           </Display>
           <p className="mt-6 max-w-xl text-base text-white/70 md:text-lg">
             {settings?.hero_subtitle || siteCopy.heroSubtitle}
@@ -106,7 +110,7 @@ export default async function Page() {
       {/* Selected work */}
       <Container className="pb-24 md:pb-32">
         <section id="work" aria-label="Selected work">
-          <WorkGrid reelSrc={settings?.hero_video_url || REEL_SRC} />
+          <WorkGrid projects={projects} reelSrc={settings?.hero_video_url || REEL_SRC} />
           <div className="mt-16">
             <Link href="/projects" className="font-mono text-xs uppercase tracking-wider text-white/70 underline-offset-4 hover:text-white hover:underline">
               All work →

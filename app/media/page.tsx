@@ -1,10 +1,10 @@
-import { getAllProjects } from "@/lib/projects"
+import { getSiteProjects } from "@/lib/project-source"
 import Link from "next/link"
 
 export const dynamic = "force-dynamic"
 
 export default async function MediaPage() {
-  const projects = await getAllProjects()
+  const projects = await getSiteProjects()
   const imageProjects = projects.filter((p) => p.type === "image")
   const videoProjects = projects.filter((p) => p.type === "video")
 
