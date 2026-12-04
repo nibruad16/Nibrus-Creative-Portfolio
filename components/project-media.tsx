@@ -5,34 +5,18 @@ import type { Project } from "@/lib/data"
 import { projectThumb } from "@/lib/projects"
 import { extractYouTubeId } from "@/lib/youtube"
 
-// At most MAX_PLAYING previews run at once: the visible tiles closest to the middle of the screen
-const MAX_PLAYING = 3
-const candidates = new Map<HTMLElement, (playing: boolean) => void>()
-let frameRequested = false
+// Players start a little apart so a page full of tiles doesn't load every embed in the same moment
+const STAGGER_MS = 300
+let lastStart = 0
 
-function pickPlaying() {
-  frameRequested = false
-  const mid = window.innerHeight / 2
-  const ranked = [...candidates.keys()].sort((a, b) => {
-    const ra = a.getBoundingClientRect()
-    const rb = b.getBoundingClientRect()
-    return Math.abs(ra.top + ra.height / 2 - mid) - Math.abs(rb.top + rb.height / 2 - mid)
-  })
-  ranked.forEach((el, i) => candidates.get(el)?.(i < MAX_PLAYING))
+function nextStartDelay() {
+  const now = Date.now()
+  lastStart = Math.max(now, lastStart + STAGGER_MS)
+  return lastStart - now
 }
 
-function schedulePick() {
-  if (frameRequested) return
-  frameRequested = true
-  requestAnimationFrame(pickPlaying)
-}
-
-if (typeof window !== "undefined") {
-  window.addEventListener("scroll", () => candidates.size && schedulePick(), { passive: true })
-}
-
-// Tile media: the thumbnail, plus a muted looping YouTube preview that plays while the tile is
-// mostly on screen (like the showreel) and is removed again when it scrolls away
+// Tile media: the thumbnail, with a muted looping YouTube preview that starts playing as soon as
+// the page loads (like the showreel)
 export function ProjectMedia({ project, className = "" }: { project: Project; className?: string }) {
   const ref = useRef<HTMLDivElement>(null)
   const thumb = projectThumb(project)
@@ -40,39 +24,22 @@ export function ProjectMedia({ project, className = "" }: { project: Project; cl
   const videoId = extractYouTubeId(url)
   const videoAspect = url.includes("/shorts/") ? 9 / 16 : 16 / 9
 
-  const [inView, setInView] = useState(false)
+  const [playing, setPlaying] = useState(false)
   const [ready, setReady] = useState(false)
   const [box, setBox] = useState({ w: 0, h: 0 })
 
   useEffect(() => {
     const el = ref.current
     if (!el || !videoId) return
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) candidates.set(el, setInView)
-        else {
-          candidates.delete(el)
-          setInView(false)
-        }
-        schedulePick()
-      },
-      { threshold: 0.6 },
-    )
     const ro = new ResizeObserver(([entry]) => setBox({ w: entry.contentRect.width, h: entry.contentRect.height }))
-    io.observe(el)
     ro.observe(el)
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return () => ro.disconnect()
+    const timer = setTimeout(() => setPlaying(true), nextStartDelay())
     return () => {
-      io.disconnect()
+      clearTimeout(timer)
       ro.disconnect()
-      candidates.delete(el)
-      schedulePick()
     }
   }, [videoId])
-
-  useEffect(() => {
-    if (!inView) setReady(false)
-  }, [inView])
 
   // Size the player so the video covers the tile (like object-cover), slightly oversized so
   // YouTube's corner logo and title bar are cropped off
@@ -84,7 +51,7 @@ export function ProjectMedia({ project, className = "" }: { project: Project; cl
     frame = { width: cover.width * 1.15, height: cover.height * 1.15 }
   }
 
-  const params = `autoplay=1&mute=1&loop=1&playlist=${videoId}&controls=0&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&disablekb=1`
+  const params = `autoplay=1&mute=1&loop=1&playlist=${videoId}&controls=0&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&disablekb=1&cc_load_policy=0`
 
   return (
     <div ref={ref} className={`relative overflow-hidden bg-white/5 ${className}`}>
@@ -100,7 +67,7 @@ export function ProjectMedia({ project, className = "" }: { project: Project; cl
           className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
         />
       ) : null}
-      {videoId && inView && box.w ? (
+      {videoId && playing && box.w ? (
         <iframe
           src={`https://www.youtube-nocookie.com/embed/${videoId}?${params}`}
           title={project.title}
