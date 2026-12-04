@@ -47,7 +47,7 @@ export default function ProjectsPage() {
     <main className="relative min-h-screen overflow-x-clip text-white">
       <Container className="relative pt-32 pb-24 md:pt-40">
         <Planet className="pointer-events-none absolute -right-20 top-20 h-56 w-56 opacity-70 md:right-4 md:h-72 md:w-72 md:opacity-90" />
-        <div aria-hidden="true" className="moon pointer-events-none absolute right-48 top-64 hidden h-14 w-14 md:block" />
+        <div aria-hidden="true" className="moon parallax-near pointer-events-none absolute right-48 top-64 hidden h-14 w-14 md:block" />
         <Label className="relative">Selected work</Label>
         <Display as="h1" className="relative mt-6"><span className="text-nova">All work</span></Display>
         <p className="relative mt-6 mb-12 max-w-xl text-white/70">UGC ads, product videos and AI creative. Filter by category or search.</p>

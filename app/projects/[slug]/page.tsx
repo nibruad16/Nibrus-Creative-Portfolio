@@ -59,7 +59,7 @@ export default async function ProjectDetail({ params }: { params: Promise<Params
       {project.type === "image" ? <Gallery project={project as ImageProject} /> : null}
 
       <Container className="py-16 md:py-24">
-        <div className="glass relative overflow-hidden p-8 md:p-12">
+        <div className="glass reveal relative overflow-hidden p-8 md:p-12">
           <div aria-hidden="true" className="planet pointer-events-none absolute -right-16 -top-16 h-56 w-56 opacity-80 md:h-72 md:w-72" />
           <Display className="relative max-w-2xl md:text-4xl lg:text-5xl">Want ads like this for <span className="text-nova">your product?</span></Display>
           <Link href="/#contact" className="btn-nova relative mt-8">
@@ -70,8 +70,8 @@ export default async function ProjectDetail({ params }: { params: Promise<Params
 
       <Container className="pb-24">
         <nav aria-label="More projects" className="flex items-center justify-between gap-6">
-          <CaseLink project={prev} label="Previous case" />
-          <CaseLink project={next} label="Next case" />
+          <CaseLink project={prev} label="Previous case" direction="prev" />
+          <CaseLink project={next} label="Next case" direction="next" />
         </nav>
       </Container>
     </main>
@@ -121,13 +121,30 @@ function Gallery({ project }: { project: ImageProject }) {
   )
 }
 
-function CaseLink({ project, label }: { project: Project; label: string }) {
+// Round link with its label spinning around the edge and an arrow in the middle
+function CaseLink({ project, label, direction }: { project: Project; label: string; direction: "prev" | "next" }) {
+  const pathId = `case-ring-${direction}`
+  const text = `${label} • ${project.title} • `
   return (
     <Link
       href={`/projects/${project.slug}`}
-      className="flex h-28 w-28 flex-col items-center justify-center rounded-full border border-amber-400/40 bg-white/5 p-3 text-center shadow-[0_0_30px_-8px_rgb(176_92_246/0.7)] backdrop-blur transition-all hover:scale-105 hover:border-transparent hover:bg-gradient-to-br hover:from-amber-500 hover:to-pink-500 md:h-36 md:w-36"
+      aria-label={`${label}: ${project.title}`}
+      className="group relative flex h-32 w-32 items-center justify-center rounded-full border border-amber-400/40 bg-white/5 shadow-[0_0_30px_-8px_rgb(176_92_246/0.7)] backdrop-blur transition-all duration-500 hover:scale-105 hover:border-transparent hover:shadow-[0_0_50px_-6px_rgb(236_72_153/0.8)] md:h-40 md:w-40"
     >
-      <span className="font-mono text-[10px] uppercase tracking-wider">{label}</span>
+      <span aria-hidden="true" className="absolute inset-0 rounded-full bg-gradient-to-br from-amber-500 to-pink-500 opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+      <svg aria-hidden="true" viewBox="0 0 100 100" className="spin-ring absolute inset-0 h-full w-full">
+        <defs>
+          <path id={pathId} d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0" />
+        </defs>
+        <text className="fill-white/80 font-mono uppercase" style={{ fontSize: "7.2px", letterSpacing: "1.6px" }}>
+          <textPath href={`#${pathId}`} textLength="236" lengthAdjust="spacing">
+            {text.length > 46 ? `${label} • ${label} • ` : text}
+          </textPath>
+        </text>
+      </svg>
+      <span aria-hidden="true" className={`relative text-2xl text-white transition-transform duration-500 ${direction === "prev" ? "group-hover:-translate-x-1" : "group-hover:translate-x-1"}`}>
+        {direction === "prev" ? "←" : "→"}
+      </span>
     </Link>
   )
 }

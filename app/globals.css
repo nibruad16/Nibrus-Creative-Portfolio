@@ -292,3 +292,258 @@
 @media (prefers-reduced-motion: reduce) {
   .moon { animation: none; }
 }
+
+/* ---------- Motion layer: every circle moves, plus a few surprises ---------- */
+@layer components {
+  /* Planet: drifting cloud bands across the surface and a soft pulsing halo */
+  .planet {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .planet::before {
+    content: "";
+    position: absolute;
+    inset: 0 -100% 0 0;
+    background: repeating-linear-gradient(
+      172deg,
+      transparent 0%,
+      rgb(255 214 245 / 0.16) 6%,
+      transparent 12%,
+      rgb(76 29 149 / 0.3) 19%,
+      transparent 26%
+    );
+    filter: blur(3px);
+    mix-blend-mode: soft-light;
+    animation: planet-spin 28s linear infinite;
+  }
+  .planet::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(circle at 70% 75%, transparent 40%, rgb(10 2 30 / 0.75) 75%);
+  }
+  .planet-halo {
+    border-radius: 9999px;
+    background: radial-gradient(circle, rgb(207 139 255 / 0.35), transparent 65%);
+    animation: halo-pulse 5s ease-in-out infinite;
+  }
+  .planet-ring {
+    animation: ring-shimmer 6s ease-in-out infinite;
+  }
+
+  /* Satellite that circles the planet on the ring's plane */
+  .orbit {
+    transform: rotateX(72deg) rotateZ(-14deg);
+    transform-style: preserve-3d;
+  }
+  .orbit-track {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    animation: orbit-spin 16s linear infinite;
+  }
+  .satellite {
+    position: absolute;
+    top: 50%;
+    left: -6px;
+    width: 12px;
+    height: 12px;
+    margin-top: -6px;
+    border-radius: 9999px;
+    background: radial-gradient(circle at 35% 35%, #fff, #f9a8d4 45%, #db2777);
+    box-shadow: 0 0 14px 4px rgb(244 114 182 / 0.7), 0 0 40px 10px rgb(176 92 246 / 0.4);
+    /* Undo the track's spin and the ring's tilt so the satellite always faces the viewer */
+    animation: satellite-face 16s linear infinite;
+  }
+
+  /* Moon: slow elliptical orbit, craters and a glinting rim */
+  .moon {
+    position: relative;
+    overflow: hidden;
+    animation: moon-orbit 14s ease-in-out infinite;
+  }
+  .moon::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background:
+      radial-gradient(circle at 62% 35%, rgb(4 47 46 / 0.45) 0 8%, transparent 9%),
+      radial-gradient(circle at 40% 64%, rgb(4 47 46 / 0.4) 0 6%, transparent 7%),
+      radial-gradient(circle at 70% 70%, rgb(4 47 46 / 0.35) 0 4%, transparent 5%);
+    animation: moon-turn 30s linear infinite;
+  }
+  .moon::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border-radius: inherit;
+    background: conic-gradient(from 0deg, transparent 0 70%, rgb(204 251 241 / 0.7) 80%, transparent 90%);
+    -webkit-mask: radial-gradient(circle, transparent 62%, #000 64%);
+    mask: radial-gradient(circle, transparent 62%, #000 64%);
+    animation: orbit-spin 7s linear infinite;
+  }
+
+  /* Background glows drift and breathe, each at its own pace */
+  .orb-violet { animation: orb-drift 22s ease-in-out infinite alternate; }
+  .orb-pink { animation: orb-drift 27s ease-in-out infinite alternate-reverse; }
+  .orb-teal { animation: orb-drift 19s ease-in-out infinite alternate; }
+
+  /* Avatar: rotating gradient ring */
+  .avatar-ring {
+    position: relative;
+    border-radius: 9999px;
+    padding: 2px;
+  }
+  .avatar-ring::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: conic-gradient(from 0deg, #cf8bff, #f472b6, #2dd4bf, #cf8bff);
+    animation: orbit-spin 4s linear infinite;
+  }
+  .avatar-ring > * { position: relative; }
+
+  /* Gradient buttons: a light streak sweeps across every few seconds */
+  .btn-nova {
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-nova::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.45) 50%, transparent 70%);
+    transform: translateX(-120%);
+    animation: btn-sweep 4.5s ease-in-out infinite;
+  }
+
+  /* Previous / next: text spins around the circle, faster on hover */
+  .spin-ring { animation: orbit-spin 18s linear infinite; }
+  .group:hover .spin-ring { animation-duration: 5s; }
+
+  /* Shooting stars across the night sky */
+  .shooting-star {
+    position: absolute;
+    width: 140px;
+    height: 1px;
+    background: linear-gradient(90deg, rgb(255 255 255 / 0.9), transparent);
+    border-radius: 9999px;
+    opacity: 0;
+    transform: rotate(-28deg);
+    filter: drop-shadow(0 0 6px rgb(207 139 255 / 0.9));
+    animation: shoot 11s linear infinite;
+  }
+  .shooting-star:nth-child(2) { top: 18%; left: 70%; animation-delay: 4s; animation-duration: 13s; }
+  .shooting-star:nth-child(3) { top: 46%; left: 95%; animation-delay: 8s; animation-duration: 17s; }
+  .shooting-star:nth-child(1) { top: 6%; left: 40%; }
+
+  /* Cursor spotlight (desktop only) */
+  .cursor-glow {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 520px;
+    height: 520px;
+    margin: -260px 0 0 -260px;
+    border-radius: 9999px;
+    background: radial-gradient(circle, rgb(176 92 246 / 0.13), transparent 65%);
+    pointer-events: none;
+    z-index: 1;
+    transition: opacity 0.4s;
+  }
+
+  /* Hero entrance: each line rises in turn */
+  .hero-enter > * {
+    animation: rise-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .hero-enter > *:nth-child(2) { animation-delay: 0.12s; }
+  .hero-enter > *:nth-child(3) { animation-delay: 0.24s; }
+  .hero-enter > *:nth-child(4) { animation-delay: 0.36s; }
+}
+
+/* Scroll reveal: only hides content once the script has marked the page, so nothing is lost without JS */
+.js-reveal .reveal {
+  opacity: 0;
+  transform: translateY(28px) scale(0.98);
+  transition: opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: calc(var(--i, 0) * 90ms);
+}
+.js-reveal .reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@keyframes planet-spin { to { transform: translateX(50%); } }
+@keyframes halo-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.7; }
+  50% { transform: scale(1.12); opacity: 1; }
+}
+@keyframes ring-shimmer {
+  0%, 100% { border-color: rgb(226 176 255 / 0.3); box-shadow: 0 0 18px rgb(207 139 255 / 0.2); }
+  50% { border-color: rgb(244 114 182 / 0.6); box-shadow: 0 0 34px rgb(244 114 182 / 0.4); }
+}
+@keyframes orbit-spin { to { transform: rotate(360deg); } }
+@keyframes moon-orbit {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(-18px, 10px); }
+  50% { transform: translate(-6px, 22px); }
+  75% { transform: translate(14px, 8px); }
+}
+@keyframes moon-turn { to { transform: rotate(-360deg); } }
+@keyframes orb-drift {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(40px, -30px) scale(1.15); }
+  100% { transform: translate(-30px, 25px) scale(0.92); }
+}
+@keyframes btn-sweep {
+  0%, 60% { transform: translateX(-120%); }
+  85%, 100% { transform: translateX(120%); }
+}
+@keyframes shoot {
+  0% { opacity: 0; transform: rotate(-28deg) translateX(0); }
+  2% { opacity: 1; }
+  9% { opacity: 0; transform: rotate(-28deg) translateX(-520px); }
+  100% { opacity: 0; transform: rotate(-28deg) translateX(-520px); }
+}
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(26px); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .planet::before, .planet-halo, .planet-ring, .orbit-track, .moon, .moon::before, .moon::after,
+  .orb-violet, .orb-pink, .orb-teal, .avatar-ring::before, .btn-nova::after, .spin-ring,
+  .shooting-star, .hero-enter > * {
+    animation: none !important;
+  }
+  .shooting-star, .cursor-glow { display: none; }
+  .js-reveal .reveal { opacity: 1; transform: none; transition: none; }
+}
+
+/* The satellite passes behind the planet for the back half of its orbit */
+@keyframes orbit-depth {
+  0%, 49.9% { z-index: 0; }
+  50%, 100% { z-index: 3; }
+}
+@layer components {
+  .orbit { animation: orbit-depth 16s linear infinite; }
+  /* Mouse parallax: near things move with the cursor, far things against it */
+  .parallax-near { translate: calc(var(--mx, 0) * 26px) calc(var(--my, 0) * 26px); transition: translate 0.8s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .parallax-far { translate: calc(var(--mx, 0) * -16px) calc(var(--my, 0) * -16px); transition: translate 1s cubic-bezier(0.2, 0.7, 0.2, 1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .orbit { animation: none; }
+  .parallax-near, .parallax-far { translate: none; }
+}
+
+@keyframes satellite-face {
+  from { transform: rotate(0deg) rotateZ(14deg) rotateX(-72deg); }
+  to { transform: rotate(-360deg) rotateZ(14deg) rotateX(-72deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .satellite { animation: none; transform: rotateZ(14deg) rotateX(-72deg); }
+}

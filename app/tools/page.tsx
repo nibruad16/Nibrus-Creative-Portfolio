@@ -14,7 +14,7 @@ export default function ToolsPage() {
     <main className="relative min-h-screen overflow-x-clip text-white">
       <div aria-hidden="true" className="orb orb-violet -right-32 top-16 h-[28rem] w-[28rem]" />
       <Container className="relative pt-32 pb-24 md:pt-40">
-        <div aria-hidden="true" className="moon pointer-events-none absolute right-6 top-28 h-20 w-20 md:right-16 md:h-28 md:w-28" />
+        <div aria-hidden="true" className="moon parallax-near pointer-events-none absolute right-6 top-28 h-20 w-20 md:right-16 md:h-28 md:w-28" />
         <Label>Tools</Label>
         <Display as="h1" className="mt-6 pr-24">My <span className="text-nova">toolkit</span></Display>
         <p className="mt-6 max-w-xl text-white/70">

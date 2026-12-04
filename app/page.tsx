@@ -1,3 +1,4 @@
+import type React from "react"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
@@ -5,6 +6,7 @@ import { ContactForm } from "@/components/contact-form"
 import { Container, Display, Label, ListRow } from "@/components/editorial"
 import { WorkGrid } from "@/components/work-grid"
 import { Planet } from "@/components/planet"
+import { CountUp } from "@/components/count-up"
 import {
   UPWORK_URL,
   niches,
@@ -78,7 +80,7 @@ export default async function Page() {
       {/* Opening statement, beside a glowing planet */}
       <Container className="relative pt-32 pb-16 md:pt-40 md:pb-24">
         <Planet className="pointer-events-none absolute -right-24 top-16 h-72 w-72 opacity-60 sm:-right-10 sm:h-96 sm:w-96 md:right-4 md:top-24 md:h-80 md:w-80 md:opacity-90 lg:right-0 lg:h-[30rem] lg:w-[30rem] lg:opacity-100" />
-        <header id="home" className="relative">
+        <header id="home" className="hero-enter relative">
           <Label>{siteCopy.heroBadge}</Label>
           <Display as="h1" className="mt-6 max-w-4xl">
             {settings?.hero_title ? settings.hero_title : (
@@ -115,20 +117,20 @@ export default async function Page() {
 
       {/* Second statement + proof */}
       <Container className="divider-nova relative py-24 md:py-32">
-        <div aria-hidden="true" className="moon pointer-events-none absolute right-6 top-16 h-20 w-20 md:right-16 md:h-28 md:w-28" />
+        <div aria-hidden="true" className="moon parallax-near pointer-events-none absolute right-6 top-16 h-20 w-20 md:right-16 md:h-28 md:w-28" />
         <div aria-hidden="true" className="orb orb-violet -left-40 top-10 h-96 w-96" />
         <section id="approach" className="relative">
-          <Display className="pr-24 md:pr-40">
+          <Display className="reveal pr-24 md:pr-40">
             I turn your customers&apos; words into <span className="text-nova">ads you can test this week.</span>
           </Display>
           <p className="mt-6 max-w-xl text-sm leading-relaxed text-white/70 md:text-base">
             {settings?.about_description || "I start with your customers' words and your competitors' ads, write the angles and hooks, then produce the variations through my own AI production pipeline. That's how I deliver volume without cutting quality."}
           </p>
           <dl className="mt-16 grid grid-cols-2 gap-4 md:grid-cols-4">
-            {proofStats.map((s) => (
-              <div key={s.label} className="glass p-5 md:p-6">
+            {proofStats.map((s, i) => (
+              <div key={s.label} className="glass reveal p-5 md:p-6" style={{ "--i": i } as React.CSSProperties}>
                 <dt><Label>{s.label}</Label></dt>
-                <dd className="mt-3 bg-gradient-to-r from-amber-300 to-pink-400 bg-clip-text text-3xl text-transparent font-medium tracking-tight md:text-4xl">{s.value}</dd>
+                <dd className="mt-3 bg-gradient-to-r from-amber-300 to-pink-400 bg-clip-text text-3xl text-transparent font-medium tracking-tight md:text-4xl"><CountUp value={s.value} /></dd>
               </div>
             ))}
           </dl>
@@ -142,7 +144,7 @@ export default async function Page() {
           <div className="md:col-span-5">
             <div className="relative">
               <div aria-hidden="true" className="planet-ring absolute -inset-[12%] opacity-70" style={{ transform: "rotate(-12deg) scaleY(0.35)" }} />
-              <div className="glass relative p-1.5">
+              <div className="glass reveal relative p-1.5">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="/me-portrait.jpg" alt="Nibru Kefyalew" className="aspect-[4/5] w-full rounded-[0.9rem] object-cover" loading="lazy" />
               </div>
@@ -157,7 +159,7 @@ export default async function Page() {
           </div>
 
           <div id="services" className="space-y-6 md:col-span-6 md:col-start-7">
-            <div className="glass p-6 md:p-8">
+            <div className="glass reveal p-6 md:p-8">
               <Label>What I make</Label>
               <ul className="mt-4">
                 {offers.map((o, i) => (
@@ -165,7 +167,7 @@ export default async function Page() {
                 ))}
               </ul>
             </div>
-            <div id="packages" className="glass p-6 md:p-8">
+            <div id="packages" className="glass reveal p-6 md:p-8">
               <Label>Fixed-price packages</Label>
               <ul className="mt-4">
                 {packages.map((p) => (
@@ -173,7 +175,7 @@ export default async function Page() {
                 ))}
               </ul>
             </div>
-            <div className="glass p-6 md:p-8">
+            <div className="glass reveal p-6 md:p-8">
               <Label>How it works</Label>
               <ul className="mt-4">
                 {processSteps.map((s, i) => (
@@ -191,8 +193,8 @@ export default async function Page() {
         <section id="reviews" className="relative">
           <Label>What clients say · Upwork reviews</Label>
           <div className="mt-10 grid gap-6 md:grid-cols-3">
-            {testimonials.map((t) => (
-              <figure key={t.source} className="glass flex flex-col p-6 md:p-8">
+            {testimonials.map((t, i) => (
+              <figure key={t.source} className="glass reveal flex flex-col p-6 md:p-8" style={{ "--i": i } as React.CSSProperties}>
                 <span aria-hidden="true" className="bg-gradient-to-r from-amber-300 to-pink-400 bg-clip-text font-serif text-6xl leading-none text-transparent">&ldquo;</span>
                 <blockquote className="mt-2 flex-1 text-lg leading-snug text-white md:text-xl">{t.quote}</blockquote>
                 <figcaption className="mt-6 border-t border-white/10 pt-4"><Label className="text-amber-300/80">{t.source}</Label></figcaption>
@@ -215,7 +217,7 @@ export default async function Page() {
         <div aria-hidden="true" className="orb orb-violet right-0 top-1/4 h-[30rem] w-[30rem]" />
         <section id="contact" className="relative grid gap-12 md:grid-cols-12">
           <div className="md:col-span-6">
-            <Display>Send me your <span className="text-nova">product link.</span></Display>
+            <Display className="reveal">Send me your <span className="text-nova">product link.</span></Display>
             <p className="mt-6 max-w-md text-white/70">I&apos;ll reply with the three ad angles I&apos;d test first.</p>
             <ul className="mt-10">
               <ListRow title="Prefer Upwork?" detail="Same packages, with Upwork's payment protection." />
@@ -230,7 +232,7 @@ export default async function Page() {
               </a>
             </div>
           </div>
-          <div className="glass p-6 md:col-span-6 md:col-start-7 md:p-8">
+          <div className="glass reveal p-6 md:col-span-6 md:col-start-7 md:p-8">
             <ContactForm email={email} />
           </div>
         </section>

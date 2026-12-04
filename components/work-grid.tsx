@@ -1,5 +1,6 @@
 "use client"
 
+import type React from "react"
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { projects as staticProjects, type Project } from "@/lib/data"
@@ -32,7 +33,7 @@ export function WorkGrid({ reelSrc, limit = 7 }: { reelSrc?: string; limit?: num
   return (
     <div className="grid grid-cols-1 items-start gap-x-6 gap-y-14 md:grid-cols-12">
       {reelSrc ? (
-        <figure className={tileLayout[0].col}>
+        <figure className={`reveal ${tileLayout[0].col}`}>
           <div className={`glass p-1.5 ${tileLayout[0].media}`}>
             <video className="h-full w-full rounded-[0.9rem] object-cover" src={reelSrc} autoPlay muted loop playsInline aria-label="Showreel" />
           </div>
@@ -45,7 +46,7 @@ export function WorkGrid({ reelSrc, limit = 7 }: { reelSrc?: string; limit?: num
       {tiles.map((p, i) => {
         const layout = tileLayout[(i + offset) % tileLayout.length]
         return (
-          <Link key={p.slug} href={`/projects/${p.slug}`} className={`group block ${layout.col}`}>
+          <Link key={p.slug} href={`/projects/${p.slug}`} className={`reveal group block ${layout.col}`} style={{ "--i": (i + offset) % 2 } as React.CSSProperties}>
             <ProjectMedia project={p} className={layout.media} />
             <div className="mt-3 flex justify-between gap-4">
               <Label className="text-white/80 transition-colors group-hover:text-amber-400">{p.title}</Label>
