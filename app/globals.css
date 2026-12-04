@@ -127,3 +127,108 @@
     scroll-padding-top: 5rem;
   }
 }
+
+/* Space theme: the site's accent classes (amber-*) are remapped to a violet/pink nova palette */
+@theme {
+  --color-amber-200: #f3d9ff;
+  --color-amber-300: #e2b0ff;
+  --color-amber-400: #cf8bff;
+  --color-amber-500: #b05cf6;
+  --color-amber-600: #9035e0;
+  --color-amber-900: #2e0a52;
+}
+
+@layer components {
+  /* Deep-space page background: a dark violet base, two faint nebula glows and three star layers */
+  .space-bg {
+    background-color: #05030c;
+    background-image:
+      radial-gradient(60rem 40rem at 85% -10%, rgb(124 58 237 / 0.22), transparent 70%),
+      radial-gradient(50rem 35rem at -10% 40%, rgb(219 39 119 / 0.10), transparent 70%);
+  }
+  .starfield,
+  .starfield::before,
+  .starfield::after {
+    position: absolute;
+    inset: 0;
+    background-repeat: repeat;
+  }
+  .starfield {
+    background-image:
+      radial-gradient(1px 1px at 20px 30px, rgb(255 255 255 / 0.55), transparent),
+      radial-gradient(1px 1px at 140px 90px, rgb(255 255 255 / 0.35), transparent),
+      radial-gradient(1px 1px at 90px 160px, rgb(255 255 255 / 0.45), transparent),
+      radial-gradient(1px 1px at 230px 210px, rgb(255 255 255 / 0.3), transparent);
+    background-size: 260px 260px;
+  }
+  .starfield::before {
+    content: "";
+    background-image:
+      radial-gradient(1.5px 1.5px at 60px 120px, rgb(226 176 255 / 0.8), transparent),
+      radial-gradient(1.5px 1.5px at 310px 40px, rgb(255 255 255 / 0.7), transparent),
+      radial-gradient(1.5px 1.5px at 200px 330px, rgb(255 255 255 / 0.6), transparent);
+    background-size: 420px 420px;
+    animation: twinkle 6s ease-in-out infinite;
+  }
+  .starfield::after {
+    content: "";
+    background-image:
+      radial-gradient(2px 2px at 380px 260px, rgb(255 255 255 / 0.9), transparent),
+      radial-gradient(2px 2px at 120px 520px, rgb(207 139 255 / 0.9), transparent);
+    background-size: 640px 640px;
+    animation: twinkle 9s ease-in-out infinite reverse;
+  }
+
+  /* Glowing gradient planet, like the sphere on the portfolio covers */
+  .planet {
+    border-radius: 9999px;
+    background:
+      radial-gradient(circle at 32% 28%, #ffd6f5 0%, #f472b6 18%, #a855f7 45%, #4c1d95 72%, #12052b 100%);
+    box-shadow:
+      0 0 60px 10px rgb(168 85 247 / 0.35),
+      0 0 160px 40px rgb(236 72 153 / 0.18),
+      inset -30px -40px 80px rgb(10 2 30 / 0.85);
+    animation: planet-float 12s ease-in-out infinite;
+  }
+  .planet-ring {
+    border-radius: 9999px;
+    border: 1px solid rgb(226 176 255 / 0.35);
+    box-shadow: 0 0 24px rgb(207 139 255 / 0.25);
+    transform: rotateX(72deg) rotateZ(-14deg);
+  }
+
+  /* Gradient text with a soft neon glow, for the hero name */
+  .text-nova {
+    background: linear-gradient(90deg, #ffffff 0%, #f3d9ff 35%, #cf8bff 70%, #f472b6 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 18px rgb(207 139 255 / 0.35));
+  }
+
+  /* Frosted-glass card used around work tiles */
+  .glass {
+    background: rgb(255 255 255 / 0.03);
+    border: 1px solid rgb(255 255 255 / 0.09);
+    border-radius: 1.25rem;
+    backdrop-filter: blur(12px);
+    transition: border-color 0.5s, box-shadow 0.5s;
+  }
+  .group:hover .glass,
+  .glass:hover {
+    border-color: rgb(207 139 255 / 0.45);
+    box-shadow: 0 0 48px -10px rgb(176 92 246 / 0.55);
+  }
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+@keyframes planet-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-14px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .starfield::before, .starfield::after, .planet { animation: none; }
+}

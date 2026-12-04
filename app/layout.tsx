@@ -33,7 +33,8 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
-      <body className="bg-black font-sans text-white antialiased" suppressHydrationWarning>
+      <body className="space-bg font-sans text-white antialiased" suppressHydrationWarning>
+        <div aria-hidden="true" className="starfield pointer-events-none fixed inset-0 -z-10" />
         <ConditionalLayout>
           {children}
         </ConditionalLayout>

@@ -4,6 +4,7 @@ import { ArrowUpRight } from "lucide-react"
 import { ContactForm } from "@/components/contact-form"
 import { Container, Display, Label, ListRow } from "@/components/editorial"
 import { WorkGrid } from "@/components/work-grid"
+import { Planet } from "@/components/planet"
 import {
   UPWORK_URL,
   niches,
@@ -73,23 +74,28 @@ export default async function Page() {
   const email = settings?.contact_email || 'nibruad16@gmail.com'
 
   return (
-    <main className="min-h-screen bg-black text-white">
-      {/* Opening statement */}
-      <Container className="pt-32 pb-16 md:pt-40 md:pb-24">
-        <header id="home">
+    <main className="relative min-h-screen overflow-x-clip text-white">
+      {/* Opening statement, beside a glowing planet */}
+      <Container className="relative pt-32 pb-16 md:pt-40 md:pb-24">
+        <Planet className="pointer-events-none absolute -right-24 top-16 h-72 w-72 opacity-60 sm:-right-10 sm:h-96 sm:w-96 md:right-4 md:top-24 md:h-80 md:w-80 md:opacity-90 lg:right-0 lg:h-[30rem] lg:w-[30rem] lg:opacity-100" />
+        <header id="home" className="relative">
           <Label>{siteCopy.heroBadge}</Label>
-          <Display as="h1" className="mt-6">
-            {settings?.hero_title || "Nibru Kefyalew. AI UGC ad creative for e-commerce brands."}
+          <Display as="h1" className="mt-6 max-w-4xl">
+            {settings?.hero_title ? settings.hero_title : (
+              <>
+                <span className="text-nova">Nibru Kefyalew.</span> AI UGC ad creative for e-commerce brands.
+              </>
+            )}
           </Display>
           <p className="mt-6 max-w-xl text-base text-white/70 md:text-lg">
             {settings?.hero_subtitle || siteCopy.heroSubtitle}
           </p>
-          <div className="mt-8 flex flex-wrap gap-x-8 gap-y-3">
-            <Link href="#work" className="font-mono text-xs uppercase tracking-wider text-white underline-offset-4 hover:text-amber-400 hover:underline">
-              See the ads ↓
-            </Link>
-            <Link href="#contact" className="font-mono text-xs uppercase tracking-wider text-amber-400 underline-offset-4 hover:underline">
+          <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
+            <Link href="#contact" className="rounded-full bg-gradient-to-r from-amber-500 to-pink-500 px-6 py-3 font-mono text-xs uppercase tracking-wider text-white shadow-[0_0_32px_-6px_rgb(176_92_246/0.8)] transition-transform hover:scale-[1.03]">
               Get 3 free ad angles →
+            </Link>
+            <Link href="#work" className="font-mono text-xs uppercase tracking-wider text-white/80 underline-offset-4 hover:text-amber-300 hover:underline">
+              See the ads ↓
             </Link>
           </div>
         </header>

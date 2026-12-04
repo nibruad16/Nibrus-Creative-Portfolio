@@ -33,8 +33,8 @@ export function WorkGrid({ reelSrc, limit = 7 }: { reelSrc?: string; limit?: num
     <div className="grid grid-cols-1 items-start gap-x-6 gap-y-14 md:grid-cols-12">
       {reelSrc ? (
         <figure className={tileLayout[0].col}>
-          <div className={`${tileLayout[0].media} overflow-hidden bg-white/5`}>
-            <video className="h-full w-full object-cover" src={reelSrc} autoPlay muted loop playsInline aria-label="Showreel" />
+          <div className={`glass p-1.5 ${tileLayout[0].media}`}>
+            <video className="h-full w-full rounded-[0.9rem] object-cover" src={reelSrc} autoPlay muted loop playsInline aria-label="Showreel" />
           </div>
           <figcaption className="mt-3 flex justify-between gap-4">
             <Label className="text-white/80">Showreel</Label>

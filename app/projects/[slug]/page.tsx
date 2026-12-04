@@ -19,7 +19,7 @@ export default async function ProjectDetail({ params }: { params: Promise<Params
   const next = ordered[(index + 1) % ordered.length]
 
   return (
-    <main className="min-h-screen bg-black text-white">
+    <main className="relative min-h-screen text-white">
       <Container className="pt-32 pb-12 md:pt-40">
         <Label>{project.category} · {project.type === "video" ? "Video" : "Images"}</Label>
         <Display as="h1" className="mt-6">{project.title}</Display>

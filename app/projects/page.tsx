@@ -43,7 +43,7 @@ export default function ProjectsPage() {
   }, [active, q, projects])
 
   return (
-    <main className="min-h-screen bg-black text-white">
+    <main className="relative min-h-screen text-white">
       <Container className="pt-32 pb-24 md:pt-40">
         <Label>Selected work</Label>
         <Display as="h1" className="mt-6">All work</Display>
