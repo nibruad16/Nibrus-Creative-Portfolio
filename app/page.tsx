@@ -91,7 +91,7 @@ export default async function Page() {
             {settings?.hero_subtitle || siteCopy.heroSubtitle}
           </p>
           <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
-            <Link href="#contact" className="rounded-full bg-gradient-to-r from-amber-500 to-pink-500 px-6 py-3 font-mono text-xs uppercase tracking-wider text-white shadow-[0_0_32px_-6px_rgb(176_92_246/0.8)] transition-transform hover:scale-[1.03]">
+            <Link href="#contact" className="btn-nova">
               Get 3 free ad angles →
             </Link>
             <Link href="#work" className="font-mono text-xs uppercase tracking-wider text-white/80 underline-offset-4 hover:text-amber-300 hover:underline">
@@ -114,17 +114,21 @@ export default async function Page() {
       </Container>
 
       {/* Second statement + proof */}
-      <Container className="border-t border-white/15 py-24 md:py-32">
-        <section id="approach">
-          <Display>I turn your customers&apos; words into ads you can test this week.</Display>
+      <Container className="divider-nova relative py-24 md:py-32">
+        <div aria-hidden="true" className="moon pointer-events-none absolute right-6 top-16 h-20 w-20 md:right-16 md:h-28 md:w-28" />
+        <div aria-hidden="true" className="orb orb-violet -left-40 top-10 h-96 w-96" />
+        <section id="approach" className="relative">
+          <Display className="pr-24 md:pr-40">
+            I turn your customers&apos; words into <span className="text-nova">ads you can test this week.</span>
+          </Display>
           <p className="mt-6 max-w-xl text-sm leading-relaxed text-white/70 md:text-base">
             {settings?.about_description || "I start with your customers' words and your competitors' ads, write the angles and hooks, then produce the variations through my own AI production pipeline. That's how I deliver volume without cutting quality."}
           </p>
-          <dl className="mt-16 grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-4">
+          <dl className="mt-16 grid grid-cols-2 gap-4 md:grid-cols-4">
             {proofStats.map((s) => (
-              <div key={s.label} className="border-t border-white/15 pt-4">
+              <div key={s.label} className="glass p-5 md:p-6">
                 <dt><Label>{s.label}</Label></dt>
-                <dd className="mt-2 text-2xl font-medium tracking-tight md:text-3xl">{s.value}</dd>
+                <dd className="mt-3 bg-gradient-to-r from-amber-300 to-pink-400 bg-clip-text text-3xl text-transparent font-medium tracking-tight md:text-4xl">{s.value}</dd>
               </div>
             ))}
           </dl>
@@ -132,11 +136,17 @@ export default async function Page() {
       </Container>
 
       {/* Portrait + lists */}
-      <Container className="py-24 md:py-32">
-        <section id="about" className="grid gap-12 md:grid-cols-12">
+      <Container className="relative py-24 md:py-32">
+        <div aria-hidden="true" className="orb orb-pink -right-40 top-1/3 h-[28rem] w-[28rem]" />
+        <section id="about" className="relative grid gap-12 md:grid-cols-12">
           <div className="md:col-span-5">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/me-portrait.jpg" alt="Nibru Kefyalew" className="aspect-[4/5] w-full object-cover" loading="lazy" />
+            <div className="relative">
+              <div aria-hidden="true" className="planet-ring absolute -inset-[12%] opacity-70" style={{ transform: "rotate(-12deg) scaleY(0.35)" }} />
+              <div className="glass relative p-1.5">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/me-portrait.jpg" alt="Nibru Kefyalew" className="aspect-[4/5] w-full rounded-[0.9rem] object-cover" loading="lazy" />
+              </div>
+            </div>
             <p className="mt-4 text-sm text-white/70">
               {settings?.about_title || "Creative strategist and software engineer."} 27 Upwork projects, 100% Job Success, including a year-long video partnership (100+ hours).
             </p>
@@ -146,8 +156,8 @@ export default async function Page() {
             </div>
           </div>
 
-          <div id="services" className="space-y-16 md:col-span-6 md:col-start-7">
-            <div>
+          <div id="services" className="space-y-6 md:col-span-6 md:col-start-7">
+            <div className="glass p-6 md:p-8">
               <Label>What I make</Label>
               <ul className="mt-4">
                 {offers.map((o, i) => (
@@ -155,7 +165,7 @@ export default async function Page() {
                 ))}
               </ul>
             </div>
-            <div id="packages">
+            <div id="packages" className="glass p-6 md:p-8">
               <Label>Fixed-price packages</Label>
               <ul className="mt-4">
                 {packages.map((p) => (
@@ -163,7 +173,7 @@ export default async function Page() {
                 ))}
               </ul>
             </div>
-            <div>
+            <div className="glass p-6 md:p-8">
               <Label>How it works</Label>
               <ul className="mt-4">
                 {processSteps.map((s, i) => (
@@ -176,14 +186,16 @@ export default async function Page() {
       </Container>
 
       {/* Reviews */}
-      <Container className="border-t border-white/15 py-24 md:py-32">
-        <section id="reviews">
+      <Container className="divider-nova relative py-24 md:py-32">
+        <div aria-hidden="true" className="orb orb-teal left-1/3 top-1/4 h-80 w-80 opacity-25" />
+        <section id="reviews" className="relative">
           <Label>What clients say · Upwork reviews</Label>
-          <div className="mt-10 space-y-12">
+          <div className="mt-10 grid gap-6 md:grid-cols-3">
             {testimonials.map((t) => (
-              <figure key={t.source} className="grid gap-3 md:grid-cols-12">
-                <blockquote className="text-xl leading-snug text-white md:col-span-9 md:text-3xl">&ldquo;{t.quote}&rdquo;</blockquote>
-                <figcaption className="md:col-span-3 md:pt-2 md:text-right"><Label>{t.source}</Label></figcaption>
+              <figure key={t.source} className="glass flex flex-col p-6 md:p-8">
+                <span aria-hidden="true" className="bg-gradient-to-r from-amber-300 to-pink-400 bg-clip-text font-serif text-6xl leading-none text-transparent">&ldquo;</span>
+                <blockquote className="mt-2 flex-1 text-lg leading-snug text-white md:text-xl">{t.quote}</blockquote>
+                <figcaption className="mt-6 border-t border-white/10 pt-4"><Label className="text-amber-300/80">{t.source}</Label></figcaption>
               </figure>
             ))}
           </div>
@@ -199,17 +211,18 @@ export default async function Page() {
       </Container>
 
       {/* Contact */}
-      <Container className="border-t border-white/15 py-24 md:py-32">
-        <section id="contact" className="grid gap-12 md:grid-cols-12">
+      <Container className="divider-nova relative py-24 md:py-32">
+        <div aria-hidden="true" className="orb orb-violet right-0 top-1/4 h-[30rem] w-[30rem]" />
+        <section id="contact" className="relative grid gap-12 md:grid-cols-12">
           <div className="md:col-span-6">
-            <Display>Send me your product link.</Display>
+            <Display>Send me your <span className="text-nova">product link.</span></Display>
             <p className="mt-6 max-w-md text-white/70">I&apos;ll reply with the three ad angles I&apos;d test first.</p>
             <ul className="mt-10">
               <ListRow title="Prefer Upwork?" detail="Same packages, with Upwork's payment protection." />
               <ListRow title="Email" detail={email} />
             </ul>
-            <div className="mt-6 flex flex-wrap gap-x-8 gap-y-3">
-              <a href={UPWORK_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-mono text-xs uppercase tracking-wider text-amber-400 underline-offset-4 hover:underline">
+            <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
+              <a href={UPWORK_URL} target="_blank" rel="noopener noreferrer" className="btn-nova">
                 Hire me on Upwork <ArrowUpRight className="h-3.5 w-3.5" />
               </a>
               <a href={`mailto:${email}`} className="font-mono text-xs uppercase tracking-wider text-white/70 underline-offset-4 hover:text-white hover:underline">
@@ -217,7 +230,7 @@ export default async function Page() {
               </a>
             </div>
           </div>
-          <div className="md:col-span-5 md:col-start-8">
+          <div className="glass p-6 md:col-span-6 md:col-start-7 md:p-8">
             <ContactForm email={email} />
           </div>
         </section>

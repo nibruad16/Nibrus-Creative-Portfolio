@@ -53,7 +53,7 @@ export function ContactForm({ email = "nibruad16@gmail.com" }: { email?: string 
       <div className="flex flex-wrap items-center gap-6">
         <button
           type="submit"
-          className="rounded-full bg-white px-6 py-3 font-mono text-xs uppercase tracking-wider text-black transition-colors hover:bg-amber-400"
+          className="btn-nova"
         >
           Send via email →
         </button>

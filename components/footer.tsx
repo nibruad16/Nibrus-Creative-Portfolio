@@ -1,10 +1,10 @@
 import { UPWORK_URL } from "@/lib/site"
 
-const linkClass = "font-mono text-[11px] uppercase tracking-wider text-white/50 transition-colors hover:text-white"
+const linkClass = "font-mono text-[11px] uppercase tracking-wider text-white/50 transition-colors hover:text-amber-300"
 
 export function Footer() {
   return (
-    <footer className="border-t border-white/15">
+    <footer className="divider-nova">
       <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-8 md:flex-row md:items-center md:justify-between md:px-8">
         <span className="font-mono text-[11px] uppercase tracking-wider text-white/50">
           © {new Date().getFullYear()} Nibru Kefyalew · AI UGC ads for e-commerce brands

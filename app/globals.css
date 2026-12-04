@@ -232,3 +232,63 @@
 @media (prefers-reduced-motion: reduce) {
   .starfield::before, .starfield::after, .planet { animation: none; }
 }
+
+@layer components {
+  /* Section divider: a thin violet-to-pink line that fades out at both ends */
+  .divider-nova {
+    position: relative;
+  }
+  .divider-nova::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 1rem;
+    right: 1rem;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgb(207 139 255 / 0.55), rgb(244 114 182 / 0.45), transparent);
+  }
+
+  /* Soft blurred glow placed behind a section */
+  .orb {
+    position: absolute;
+    border-radius: 9999px;
+    filter: blur(70px);
+    pointer-events: none;
+    opacity: 0.45;
+  }
+  .orb-violet { background: radial-gradient(circle, #a855f7, transparent 70%); }
+  .orb-pink { background: radial-gradient(circle, #ec4899, transparent 70%); }
+  .orb-teal { background: radial-gradient(circle, #2dd4bf, transparent 70%); }
+
+  /* Small teal moon, a companion to the hero planet */
+  .moon {
+    border-radius: 9999px;
+    background: radial-gradient(circle at 30% 28%, #ccfbf1 0%, #5eead4 22%, #0d9488 55%, #042f2e 100%);
+    box-shadow: 0 0 40px 6px rgb(45 212 191 / 0.3), inset -14px -18px 36px rgb(2 20 20 / 0.85);
+    animation: planet-float 10s ease-in-out infinite reverse;
+  }
+
+  /* Glowing gradient button */
+  .btn-nova {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, #b05cf6, #ec4899);
+    padding: 0.75rem 1.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #fff;
+    box-shadow: 0 0 32px -6px rgb(176 92 246 / 0.8);
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+  .btn-nova:hover {
+    transform: scale(1.03);
+    box-shadow: 0 0 44px -4px rgb(236 72 153 / 0.8);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .moon { animation: none; }
+}

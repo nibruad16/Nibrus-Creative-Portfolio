@@ -26,9 +26,9 @@ export function ToolCard({
       href={tool.url}
       target="_blank"
       rel="noreferrer"
-      className="group flex flex-col overflow-hidden rounded-xl border border-white/10 bg-gradient-to-b from-white/5 to-transparent"
+      className="group glass flex flex-col overflow-hidden"
     >
-      <div className="relative h-36 w-full overflow-hidden">
+      <div className="relative m-1.5 h-36 overflow-hidden rounded-[0.9rem]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={tool.image || "/placeholder.svg?height=160&width=320&query=creative%20tool%20logo%20or%20ui"}

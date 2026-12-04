@@ -42,12 +42,12 @@ export function ListRow({
   aside?: string
 }) {
   return (
-    <li className="grid grid-cols-[1fr_auto] gap-x-6 border-t border-white/15 py-4">
+    <li className="grid grid-cols-[1fr_auto] gap-x-6 border-t border-white/10 py-4 first:border-t-0 first:pt-2">
       <div>
         <p className="text-sm font-medium uppercase tracking-tight text-white">{title}</p>
         {detail ? <p className="mt-1 max-w-md text-sm text-white/60">{detail}</p> : null}
       </div>
-      {aside ? <Label className="pt-0.5 text-right">{aside}</Label> : null}
+      {aside ? <Label className="pt-0.5 text-right text-amber-300/80">{aside}</Label> : null}
     </li>
   )
 }

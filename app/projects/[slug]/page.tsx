@@ -19,9 +19,11 @@ export default async function ProjectDetail({ params }: { params: Promise<Params
   const next = ordered[(index + 1) % ordered.length]
 
   return (
-    <main className="relative min-h-screen text-white">
-      <Container className="pt-32 pb-12 md:pt-40">
-        <Label>{project.category} · {project.type === "video" ? "Video" : "Images"}</Label>
+    <main className="relative min-h-screen overflow-x-clip text-white">
+      <div aria-hidden="true" className="orb orb-violet -right-32 top-20 h-[28rem] w-[28rem]" />
+      <div aria-hidden="true" className="orb orb-pink -left-40 top-[40rem] h-96 w-96 opacity-30" />
+      <Container className="relative pt-32 pb-12 md:pt-40">
+        <Label className="text-amber-300/80">{project.category} · {project.type === "video" ? "Video" : "Images"}</Label>
         <Display as="h1" className="mt-6">{project.title}</Display>
       </Container>
 
@@ -29,14 +31,16 @@ export default async function ProjectDetail({ params }: { params: Promise<Params
         {project.type === "video" ? (
           <VideoView url={project.youtubeId || project.youtubeUrl || ""} />
         ) : (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={project.cover} alt={`${project.title} cover`} className="w-full object-cover" />
+          <div className="glass p-1.5">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={project.cover} alt={`${project.title} cover`} className="w-full rounded-[0.9rem] object-cover" />
+          </div>
         )}
       </Container>
 
       <Container className="py-16 md:py-24">
         <div className="grid gap-10 md:grid-cols-12">
-          <dl className="grid grid-cols-2 gap-6 md:col-span-4">
+          <dl className="glass grid h-fit grid-cols-2 gap-6 p-6 md:col-span-4">
             <div>
               <dt><Label>Category</Label></dt>
               <dd className="mt-1 text-sm">{project.category || "—"}</dd>
@@ -54,11 +58,14 @@ export default async function ProjectDetail({ params }: { params: Promise<Params
 
       {project.type === "image" ? <Gallery project={project as ImageProject} /> : null}
 
-      <Container className="border-t border-white/15 py-24">
-        <Display className="md:text-4xl lg:text-5xl">Want ads like this for your product?</Display>
-        <Link href="/#contact" className="mt-6 inline-block font-mono text-xs uppercase tracking-wider text-amber-400 underline-offset-4 hover:underline">
-          Get 3 free ad angles →
-        </Link>
+      <Container className="py-16 md:py-24">
+        <div className="glass relative overflow-hidden p-8 md:p-12">
+          <div aria-hidden="true" className="planet pointer-events-none absolute -right-16 -top-16 h-56 w-56 opacity-80 md:h-72 md:w-72" />
+          <Display className="relative max-w-2xl md:text-4xl lg:text-5xl">Want ads like this for <span className="text-nova">your product?</span></Display>
+          <Link href="/#contact" className="btn-nova relative mt-8">
+            Get 3 free ad angles →
+          </Link>
+        </div>
       </Container>
 
       <Container className="pb-24">
@@ -77,7 +84,7 @@ function VideoView({ url }: { url: string }) {
   const vertical = url.includes("/shorts/")
   return (
     <div className={vertical ? "mx-auto w-full max-w-sm" : "w-full"}>
-      <div className={`relative overflow-hidden bg-white/5 ${vertical ? "aspect-[9/16]" : "aspect-video"}`}>
+      <div className={`glass relative overflow-hidden ${vertical ? "aspect-[9/16] rounded-[1.6rem] border-[5px] border-black ring-1 ring-white/25" : "aspect-video"}`}>
         <iframe
           className="absolute inset-0 h-full w-full"
           src={`https://www.youtube.com/embed/${youtubeId}?rel=0&modestbranding=1`}
@@ -98,7 +105,9 @@ function Gallery({ project }: { project: ImageProject }) {
         {project.images.map((img, i) => (
           <figure key={i} className={i % 2 === 1 ? "md:mt-24" : ""}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={img.src} alt={img.caption || `Image ${i + 1}`} className="w-full object-cover" loading="lazy" />
+            <div className="glass p-1.5">
+              <img src={img.src} alt={img.caption || `Image ${i + 1}`} className="w-full rounded-[0.9rem] object-cover" loading="lazy" />
+            </div>
             {(img.caption || img.prompt) && (
               <figcaption className="mt-3 space-y-1">
                 {img.caption && <Label className="block text-white/80">{img.caption}</Label>}
@@ -116,7 +125,7 @@ function CaseLink({ project, label }: { project: Project; label: string }) {
   return (
     <Link
       href={`/projects/${project.slug}`}
-      className="flex h-28 w-28 flex-col items-center justify-center rounded-full border border-white/40 p-3 text-center transition-colors hover:border-amber-400 hover:bg-white hover:text-black md:h-36 md:w-36"
+      className="flex h-28 w-28 flex-col items-center justify-center rounded-full border border-amber-400/40 bg-white/5 p-3 text-center shadow-[0_0_30px_-8px_rgb(176_92_246/0.7)] backdrop-blur transition-all hover:scale-105 hover:border-transparent hover:bg-gradient-to-br hover:from-amber-500 hover:to-pink-500 md:h-36 md:w-36"
     >
       <span className="font-mono text-[10px] uppercase tracking-wider">{label}</span>
     </Link>
