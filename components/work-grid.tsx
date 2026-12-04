@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { projects as staticProjects, type Project } from "@/lib/data"
-import { getAllProjectsClient, projectThumb, sortAdsFirst } from "@/lib/projects"
+import { getAllProjectsClient, sortAdsFirst } from "@/lib/projects"
+import { ProjectMedia } from "@/components/project-media"
 import { Label } from "@/components/editorial"
 
 // Offset two-column layout: each tile's column span, start, top offset and shape, repeating every 6 tiles
@@ -43,23 +44,9 @@ export function WorkGrid({ reelSrc, limit = 7 }: { reelSrc?: string; limit?: num
       ) : null}
       {tiles.map((p, i) => {
         const layout = tileLayout[(i + offset) % tileLayout.length]
-        const thumb = projectThumb(p)
         return (
           <Link key={p.slug} href={`/projects/${p.slug}`} className={`group block ${layout.col}`}>
-            <div className={`${layout.media} overflow-hidden bg-white/5`}>
-              {thumb.src ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={thumb.src}
-                  onError={(e) => {
-                    if (thumb.fallback && e.currentTarget.src !== thumb.fallback) e.currentTarget.src = thumb.fallback
-                  }}
-                  alt={p.title}
-                  loading="lazy"
-                  className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-                />
-              ) : null}
-            </div>
+            <ProjectMedia project={p} className={layout.media} />
             <div className="mt-3 flex justify-between gap-4">
               <Label className="text-white/80 transition-colors group-hover:text-amber-400">{p.title}</Label>
               <Label className="shrink-0">{p.category}</Label>
