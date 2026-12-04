@@ -1,12 +1,10 @@
 "use client"
 
 import { useMemo, useState, useEffect } from "react"
-import { Section } from "@/components/section"
+import { Container, Display, Label } from "@/components/editorial"
 import { ProjectCard } from "@/components/project-card"
-import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { categories } from "@/lib/data"
-import { getAllProjectsClient, type Project } from "@/lib/projects"
+import { getAllProjectsClient, projectCategories, sortAdsFirst, type Project } from "@/lib/projects"
 
 export default function ProjectsPage() {
   const [active, setActive] = useState<string>("All")
@@ -22,7 +20,7 @@ export default function ProjectsPage() {
     setLoading(true)
     try {
       const allProjects = await getAllProjectsClient()
-      setProjects(allProjects)
+      setProjects(sortAdsFirst(allProjects))
     } catch (error) {
       console.error("Error loading projects:", error)
     } finally {
@@ -46,25 +44,25 @@ export default function ProjectsPage() {
 
   return (
     <main className="min-h-screen bg-black text-white">
-      <Section
-        id="projects"
-        eyebrow="Selected Work"
-        title="Projects"
-        description="Browse all projects. Filter by category or search."
-      >
+      <Container className="pt-32 pb-24 md:pt-40">
+        <Label>Selected work</Label>
+        <Display as="h1" className="mt-6">All work</Display>
+        <p className="mt-6 mb-12 max-w-xl text-white/70">UGC ads, product videos and AI creative. Filter by category or search.</p>
         {/* Filters */}
         <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div className="flex flex-wrap gap-2">
-            {["All", ...categories].map((c) => (
-              <Button
+            {["All", ...projectCategories(projects)].map((c) => (
+              <button
                 key={c}
-                variant={active === c ? "default" : "secondary"}
-                size="sm"
-                className={active === c ? "bg-amber-400 text-black hover:bg-amber-300" : ""}
+                type="button"
+                aria-pressed={active === c}
                 onClick={() => setActive(c)}
+                className={`rounded-full border px-3 py-1 font-mono text-[11px] uppercase tracking-wider transition-colors ${
+                  active === c ? "border-white bg-white text-black" : "border-white/25 text-white/70 hover:border-white/60 hover:text-white"
+                }`}
               >
                 {c}
-              </Button>
+              </button>
             ))}
           </div>
           <div className="w-full md:w-80">
@@ -72,7 +70,7 @@ export default function ProjectsPage() {
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Search projects…"
-              className="bg-white/5 border-white/10 text-white placeholder:text-white/50"
+              className="rounded-none border-0 border-b border-white/25 bg-transparent px-0 text-white placeholder:text-white/40 focus-visible:ring-0"
             />
           </div>
         </div>
@@ -82,7 +80,7 @@ export default function ProjectsPage() {
           <div className="text-center py-12 text-white/60">Loading projects...</div>
         ) : (
           <>
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
               {filtered.map((p: any) => (
                 <ProjectCard key={p.slug} project={p} />
               ))}
@@ -95,7 +93,7 @@ export default function ProjectsPage() {
             )}
           </>
         )}
-      </Section>
+      </Container>
     </main>
   )
 }

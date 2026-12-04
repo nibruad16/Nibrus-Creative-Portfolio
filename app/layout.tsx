@@ -3,10 +3,13 @@ import type { Metadata } from "next"
 import { Navbar } from "@/components/navbar"
 import { Footer } from "@/components/footer"
 import { ConditionalLayout } from "@/components/conditional-layout"
+import { siteCopy } from "@/lib/site"
+import { GeistSans } from "geist/font/sans"
+import { GeistMono } from "geist/font/mono"
 
 export const metadata: Metadata = {
-  title: "Nibru Kefyalew",
-  description: "I create stunning, impossible visuals that tell a story.",
+  title: siteCopy.title,
+  description: siteCopy.description,
   icons: {
     icon: "/profile-nibru.jpg?v=2",
     shortcut: "/profile-nibru.jpg?v=2",
@@ -14,23 +17,23 @@ export const metadata: Metadata = {
 
   },
   openGraph: {
-    title: "Nibru Kefyalew",
-    description: "I create stunning, impossible visuals that tell a story.",
+    title: siteCopy.title,
+    description: siteCopy.description,
     images: [{ url: "/profile-nibru.jpg?v=2", width: 1200, height: 630 }],
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Nibru Kefyalew",
-    description: "I create stunning, impossible visuals that tell a story.",
+    title: siteCopy.title,
+    description: siteCopy.description,
     images: ["/profile-nibru.jpg?v=2"],
   },
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className="bg-black text-white antialiased" suppressHydrationWarning>
+    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
+      <body className="bg-black font-sans text-white antialiased" suppressHydrationWarning>
         <ConditionalLayout>
           {children}
         </ConditionalLayout>

@@ -4,17 +4,18 @@ import { useEffect, useState } from "react"
 import { ProjectCard } from "./project-card"
 import { Button } from "./ui/button"
 import Link from "next/link"
-import { categories, projects as staticProjects, type Project } from "@/lib/data"
-import { getAllProjectsClient } from "@/lib/projects"
+import { projects as staticProjects, type Project } from "@/lib/data"
+import { getAllProjectsClient, projectCategories, sortAdsFirst } from "@/lib/projects"
 
 export function ProjectsGridClient() {
-  const [allProjects, setAllProjects] = useState<Project[]>(staticProjects)
+  const [allProjects, setAllProjects] = useState<Project[]>(sortAdsFirst(staticProjects))
+  const [active, setActive] = useState("All")
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     getAllProjectsClient()
       .then((fetched) => {
-        setAllProjects(fetched)
+        setAllProjects(sortAdsFirst(fetched))
         setLoading(false)
       })
       .catch(() => {
@@ -22,16 +23,21 @@ export function ProjectsGridClient() {
       })
   }, [])
 
+  const shown = active === "All" ? allProjects : allProjects.filter((p) => p.category === active)
+
   return (
     <div suppressHydrationWarning>
       <div className="mb-6 flex flex-wrap gap-2">
-        {categories.map((c) => (
-          <span
+        {["All", ...projectCategories(allProjects)].map((c) => (
+          <Button
             key={c}
-            className="select-none rounded-full border border-white/15 px-3 py-1 text-xs text-muted-foreground"
+            variant={active === c ? "default" : "secondary"}
+            size="sm"
+            className={active === c ? "bg-amber-400 text-black hover:bg-amber-300" : ""}
+            onClick={() => setActive(c)}
           >
             {c}
-          </span>
+          </Button>
         ))}
       </div>
       {loading ? (
@@ -39,7 +45,7 @@ export function ProjectsGridClient() {
       ) : (
         <>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {allProjects.map((p) => (
+            {shown.map((p) => (
               <ProjectCard key={p.slug} project={p} />
             ))}
           </div>
@@ -53,4 +59,3 @@ export function ProjectsGridClient() {
     </div>
   )
 }
-

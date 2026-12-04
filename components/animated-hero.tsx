@@ -10,13 +10,15 @@ import { useEffect, useRef, useState } from "react"               // + hooks
 type CTA = { href: string; label: string; icon?: string }
 
 export function AnimatedHero({
-  title = "AI Content Creator & Video Ads Specialist | UGC, VSL,TikTok/Meta Expet",
+  badge = "AI UGC Ads · Meta & TikTok",
+  title = "AI UGC ads that give your brand more creative to test",
   subtitle = "I create stunning, impossible visuals that tell a story.",
   ctaPrimary = { href: "#projects", label: "View Work" },
   ctaSecondary = { href: "#contact", label: "Start a Project" },
   videoSrc = "/hero-reel.mp4",
   poster = "/placeholder-edlc5.png",
 }: {
+  badge?: string
   title?: string
   subtitle?: string
   ctaPrimary?: CTA
@@ -56,7 +58,7 @@ export function AnimatedHero({
           className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/30 px-3 py-1 text-xs text-white/85 backdrop-blur"
         >
           <span className="inline-block h-1.5 w-1.5 rounded-full bg-amber-400" />
-          Story‑First. Future‑Ready.
+          {badge}
         </motion.div>
 
         <motion.h1

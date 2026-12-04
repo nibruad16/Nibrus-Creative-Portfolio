@@ -1,5 +1,6 @@
-import { projects as staticProjects } from "./data"
+import { categories, projects as staticProjects } from "./data"
 import type { Project as DataProject } from "./data"
+import { extractYouTubeId } from "./youtube"
 
 // Re-export Project type for consumers
 export type Project = DataProject
@@ -57,3 +58,36 @@ export async function getAllProjectsClient(): Promise<Project[]> {
   }
 }
 
+
+// Categories that actually have projects, in the preferred order, then any others
+export function projectCategories(projects: Project[]): string[] {
+  const present = Array.from(new Set(projects.map((p) => p.category).filter(Boolean))) as string[]
+  return [
+    ...categories.filter((c) => present.includes(c)),
+    ...present.filter((c) => !categories.includes(c)),
+  ]
+}
+
+// Ads first: order by category rank, keeping the original order within a category
+export function sortAdsFirst(projects: Project[]): Project[] {
+  const rank = (p: Project) => {
+    const i = categories.indexOf(p.category || "")
+    return i === -1 ? categories.length : i
+  }
+  return projects
+    .map((p, i) => ({ p, i }))
+    .sort((a, b) => rank(a.p) - rank(b.p) || a.i - b.i)
+    .map(({ p }) => p)
+}
+
+// Cover image for a project: its own cover, else a YouTube thumbnail without letterbox bars
+// (square for Shorts, HD 16:9 otherwise), with the always-present hqdefault as fallback
+export function projectThumb(project: Project): { src?: string; fallback?: string } {
+  if (project.cover) return { src: project.cover }
+  if (project.type === "image") return {}
+  const url = project.youtubeId || project.youtubeUrl || ""
+  const id = extractYouTubeId(url)
+  if (!id) return {}
+  const variant = url.includes("/shorts/") ? "oardefault" : "hq720"
+  return { src: `https://i.ytimg.com/vi/${id}/${variant}.jpg`, fallback: `https://i.ytimg.com/vi/${id}/hqdefault.jpg` }
+}

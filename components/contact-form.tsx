@@ -1,117 +1,66 @@
 "use client"
 
 import { useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
-import { sendMessage } from "@/app/actions/send-message"
-import { Mail, Send, CheckCircle, AlertCircle } from "lucide-react"
 
-export function ContactForm() {
-  const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle")
+const fieldClass =
+  "w-full border-0 border-b border-white/25 bg-transparent px-0 py-3 text-white placeholder:text-white/35 focus:border-amber-400 focus:outline-none focus:ring-0"
+const labelClass = "font-mono text-[11px] uppercase tracking-wider text-white/50"
+
+// No email service is configured, so the inquiry opens in the visitor's email app, addressed to `email`
+export function ContactForm({ email = "nibruad16@gmail.com" }: { email?: string }) {
+  const [status, setStatus] = useState<"idle" | "success" | "error">("idle")
 
   return (
     <form
-      action={async (formData) => {
-        setStatus("submitting")
-        const res = await sendMessage(formData)
-        setStatus(res.ok ? "success" : "error")
+      action={(formData) => {
+        const field = (name: string) => String(formData.get(name) ?? "").trim()
+        const subject = `Ad inquiry: ${field("subject")}`
+        const body = `Name: ${field("name")}\nEmail: ${field("email")}\nProduct link: ${field("subject")}\n\n${field("message")}`
+        try {
+          window.location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+          setStatus("success")
+        } catch {
+          setStatus("error")
+        }
       }}
-      className="space-y-6 rounded-2xl border border-white/10 p-8 bg-gradient-to-br from-amber-500/5 to-orange-500/5 backdrop-blur-sm"
+      className="space-y-8"
     >
-      <div className="flex items-center gap-3 mb-6">
-        <div className="p-2 bg-gradient-to-br from-amber-500/20 to-orange-500/20 rounded-lg border border-amber-500/30">
-          <Mail className="h-5 w-5 text-amber-400" />
-        </div>
-        <h3 className="text-xl font-semibold text-white/90">Get In Touch</h3>
-      </div>
-
-      <div className="grid gap-6 md:grid-cols-2">
-        <div className="space-y-3">
-          <label htmlFor="name" className="text-sm font-medium text-white/80">
-            Your name
-          </label>
-          <Input 
-            id="name" 
-            name="name" 
-            placeholder="Alex Filmmaker" 
-            required 
-            className="bg-white/5 border-white/20 text-white placeholder:text-white/50 focus:border-amber-500/50 focus:ring-amber-500/20"
-          />
-        </div>
-        <div className="space-y-3">
-          <label htmlFor="email" className="text-sm font-medium text-white/80">
-            Email
-          </label>
-          <Input 
-            id="email" 
-            name="email" 
-            type="email" 
-            placeholder="you@studio.com" 
-            required 
-            className="bg-white/5 border-white/20 text-white placeholder:text-white/50 focus:border-amber-500/50 focus:ring-amber-500/20"
-          />
-        </div>
-      </div>
-      
-      <div className="space-y-3">
-        <label htmlFor="subject" className="text-sm font-medium text-white/80">
-          Project type
+      <div className="grid gap-8 sm:grid-cols-2">
+        <label className="block">
+          <span className={labelClass}>Your name</span>
+          <input name="name" required placeholder="Your name" className={fieldClass} />
         </label>
-        <Input 
-          id="subject" 
-          name="subject" 
-          placeholder="Travel film, Luxury brand ad, Real estate tour…" 
-          required 
-          className="bg-white/5 border-white/20 text-white placeholder:text-white/50 focus:border-amber-500/50 focus:ring-amber-500/20"
-        />
-      </div>
-      
-      <div className="space-y-3">
-        <label htmlFor="message" className="text-sm font-medium text-white/80">
-          Brief
+        <label className="block">
+          <span className={labelClass}>Email</span>
+          <input name="email" type="email" required placeholder="you@brand.com" className={fieldClass} />
         </label>
-        <Textarea
-          id="message"
+      </div>
+      <label className="block">
+        <span className={labelClass}>Product link</span>
+        <input name="subject" required placeholder="https://yourstore.com/products/…" className={fieldClass} />
+      </label>
+      <label className="block">
+        <span className={labelClass}>About your customer and ads</span>
+        <textarea
           name="message"
-          placeholder="Goals, references, timelines, footage status (shot vs. AI), budget range…"
-          className="min-h-[140px] bg-white/5 border-white/20 text-white placeholder:text-white/50 focus:border-amber-500/50 focus:ring-amber-500/20 resize-none"
           required
+          rows={4}
+          placeholder="Who buys it, where you run ads (Meta, TikTok), what is already working, timeline…"
+          className={`${fieldClass} resize-none`}
         />
-      </div>
-      
-      <div className="flex items-center gap-4 pt-4">
-        <Button 
-          type="submit" 
-          disabled={status === "submitting"}
-          className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white px-8 py-3"
+      </label>
+
+      <div className="flex flex-wrap items-center gap-6">
+        <button
+          type="submit"
+          className="rounded-full bg-white px-6 py-3 font-mono text-xs uppercase tracking-wider text-black transition-colors hover:bg-amber-400"
         >
-          {status === "submitting" ? (
-            <>
-              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-              Sending…
-            </>
-          ) : (
-            <>
-              <Send className="h-4 w-4 mr-2" />
-              Send inquiry
-            </>
-          )}
-        </Button>
-        
+          Send via email →
+        </button>
         {status === "success" && (
-          <div className="flex items-center gap-2 text-emerald-400">
-            <CheckCircle className="h-4 w-4" />
-            <span className="text-sm">Thanks — I'll get back to you shortly.</span>
-          </div>
+          <p className="text-sm text-white/70">Your email app should open with the message ready. If it didn&apos;t, email {email}.</p>
         )}
-        
-        {status === "error" && (
-          <div className="flex items-center gap-2 text-red-400">
-            <AlertCircle className="h-4 w-4" />
-            <span className="text-sm">Something went wrong. Please try again.</span>
-          </div>
-        )}
+        {status === "error" && <p className="text-sm text-red-400">Couldn&apos;t open your email app. Please email {email}.</p>}
       </div>
     </form>
   )

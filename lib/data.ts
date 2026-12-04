@@ -86,13 +86,12 @@ export interface ImageProject {
 
 export type Project = VideoProject | ImageProject
 
+// Ad categories first: grids show projects in this order
 export const categories: string[] = [
-  "Travel",
-  "Luxury Branding",
-  "Real Estate",
+  "UGC Ad",
   "Commercial",
-  "Music Video",
-  "Narrative",
+  "Product Video",
+  "AI Video",
   "AI",
 ]
 
@@ -143,7 +142,7 @@ export const projects: Project[] = [
     type: "video",
     slug: "brand-launch-spot",
     title: "Long form VEO 3 voice-over video",
-    category: "Com  mercial",
+    category: "Commercial",
     youtubeUrl: "https://youtu.be/1y_fqxdxlXU",
     description: "High‑impact 30s brand launch spot crafted for social reach.",
   },
@@ -185,19 +184,19 @@ export const projects: Project[] = [
   {
     type: "video",
     slug: "veo3-ad-1",
-    title: "Kids Probiotic Ad Campaign – Veo3",
+    title: "Kids Probiotic Chewables Ad – Made with Veo 3",
     youtubeUrl: "https://youtu.be/uM7EY5hHNKc",
     description:
-      "Produced and edited promotional video ads for Veo3’s Kids Probiotic product. Crafted engaging, parent-friendly visuals with clear messaging, sound design, and motion graphics tailored for social media platforms. Ensured brand alignment and storytelling to enhance product appeal and audience trust..",
+      "Parent-friendly social ad for a kids' probiotic chewable supplement. I wrote the message around what parents care about (digestive and immune support, no added sugar, a flavor kids like), produced AI scenes with Google Veo 3, combined them with product shots, and added motion graphics, captions and sound design.",
     category: "Commercial",
   },
   {
     type: "video",
     slug: "veo3-ad-2",
-    title: "Gorilla Delivery Man Ad – Veo3",
+    title: "Gorilla Delivery Man Ad for Gaha Delivery",
     youtubeUrl: "https://youtu.be/aW6RJeC54WA",
     description:
-      "Creative Ethiopian ad for Veo3 featuring a gorilla as a delivery man to humorously highlight fast and reliable service. Responsible for concept development, video editing, sound design, and social media optimization. The ad gained attention for its unique and memorable storytelling, blending local humor with product promotion to engage a wide audience.",
+      "Creative Ethiopian ad for Gaha Delivery, made with Google Veo 3, featuring a gorilla as a delivery man to humorously highlight fast and reliable service. Responsible for concept development, video editing, sound design, and social media optimization. The ad gained attention for its unique and memorable storytelling, blending local humor with product promotion to engage a wide audience.",
     category: "Commercial",
   },
   {
